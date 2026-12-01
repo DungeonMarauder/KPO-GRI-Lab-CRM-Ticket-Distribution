@@ -1,4 +1,8 @@
-from django.contrib.auth.forms import AuthenticationForm
+from django import forms
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+
+from apps.accounts.models import User
+from apps.common.forms import BootstrapFormMixin
 
 
 class LoginForm(AuthenticationForm):
@@ -18,4 +22,31 @@ class LoginForm(AuthenticationForm):
                 "class": "form-control",
                 "placeholder": "Пароль",
             }
+        )
+
+
+class UserCreateForm(BootstrapFormMixin, UserCreationForm):
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = (
+            "username",
+            "first_name",
+            "last_name",
+            "email",
+            "phone",
+            "role",
+        )
+
+
+class UserUpdateForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = User
+        fields = (
+            "username",
+            "first_name",
+            "last_name",
+            "email",
+            "phone",
+            "role",
+            "is_active",
         )

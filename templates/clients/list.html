@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Клиенты — CRM{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Клиенты</h1>
+        <p class="text-secondary mb-0">Карточки клиентов организации.</p>
+    </div>
+    <a href="{% url 'clients:create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Добавить клиента
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-12 col-md-5">
+                <input type="search" name="q" value="{{ search }}" class="form-control"
+                       placeholder="Поиск по названию, телефону или email">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-secondary">
+                    <i class="bi bi-search me-1"></i>Найти
+                </button>
+            </div>
+            {% if search %}
+                <div class="col-auto">
+                    <a href="{% url 'clients:list' %}" class="btn btn-link">Сбросить</a>
+                </div>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Клиент</th>
+                    <th>Тип</th>
+                    <th>Контакты</th>
+                    <th>Статус</th>
+                    <th class="text-end">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for client in clients %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'clients:detail' client.pk %}" class="fw-semibold text-decoration-none">
+                                {{ client.name }}
+                            </a>
+                            <div class="text-secondary small">Создан {{ client.created_at|date:"d.m.Y" }}</div>
+                        </td>
+                        <td>{{ client.get_kind_display }}</td>
+                        <td>
+                            {% if client.phone %}<div><i class="bi bi-telephone me-1"></i>{{ client.phone }}</div>{% endif %}
+                            {% if client.email %}<div class="text-secondary small">{{ client.email }}</div>{% endif %}
+                        </td>
+                        <td>
+                            {% if client.is_active %}
+                                <span class="badge text-bg-success">Активен</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">Неактивен</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'clients:detail' client.pk %}" class="btn btn-sm btn-outline-secondary">
+                                Открыть
+                            </a>
+                            <a href="{% url 'clients:update' client.pk %}" class="btn btn-sm btn-outline-primary">
+                                Изменить
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-secondary py-5">Клиенты не найдены.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+        <div class="card-footer bg-white py-3">
+            {% include "partials/pagination.html" %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

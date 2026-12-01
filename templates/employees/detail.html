@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}{{ employee.user }} — CRM{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">{{ employee.user.get_full_name|default:employee.user.username }}</h1>
+        <p class="text-secondary mb-0">{{ employee.position }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'employees:list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>К списку
+        </a>
+        {% if user.is_superuser or user.is_admin_role %}
+            <a href="{% url 'employees:update' employee.pk %}" class="btn btn-primary">
+                <i class="bi bi-pencil me-1"></i>Изменить
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Учётная запись</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-secondary fw-normal">Логин</dt>
+                    <dd class="col-sm-8">{{ employee.user.username }}</dd>
+
+                    <dt class="col-sm-4 text-secondary fw-normal">Роль</dt>
+                    <dd class="col-sm-8">{{ employee.user.get_role_display }}</dd>
+
+                    <dt class="col-sm-4 text-secondary fw-normal">Email</dt>
+                    <dd class="col-sm-8">{{ employee.user.email|default:"—" }}</dd>
+
+                    <dt class="col-sm-4 text-secondary fw-normal">Телефон</dt>
+                    <dd class="col-sm-8">{{ employee.user.phone|default:"—" }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Условия работы</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5 text-secondary fw-normal">Статус</dt>
+                    <dd class="col-sm-7">{{ employee.get_status_display }}</dd>
+
+                    <dt class="col-sm-5 text-secondary fw-normal">Доступность</dt>
+                    <dd class="col-sm-7">
+                        {% if employee.is_available %}
+                            <span class="badge text-bg-success">Доступен</span>
+                        {% else %}
+                            <span class="badge text-bg-secondary">Недоступен</span>
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-sm-5 text-secondary fw-normal">Получает заявки</dt>
+                    <dd class="col-sm-7">{{ employee.can_receive_tickets|yesno:"Да,Нет" }}</dd>
+
+                    <dt class="col-sm-5 text-secondary fw-normal">Максимум заявок</dt>
+                    <dd class="col-sm-7">{{ employee.max_open_tickets|default:"Без ограничения" }}</dd>
+
+                    <dt class="col-sm-5 text-secondary fw-normal">Дата приёма</dt>
+                    <dd class="col-sm-7">{{ employee.hired_at|date:"d.m.Y" }}</dd>
+
+                    <dt class="col-sm-5 text-secondary fw-normal">Последнее назначение</dt>
+                    <dd class="col-sm-7">{{ employee.last_assigned_at|date:"d.m.Y H:i"|default:"—" }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

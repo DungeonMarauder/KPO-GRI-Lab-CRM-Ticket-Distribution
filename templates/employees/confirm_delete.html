@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Удаление сотрудника — CRM{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4">Удалить сотрудника?</h1>
+                <p class="text-secondary">
+                    Профиль сотрудника <strong>{{ object.user }}</strong> будет удалён.
+                    Учётная запись пользователя сохранится.
+                </p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-1"></i>Удалить
+                    </button>
+                    <a href="{% url 'employees:list' %}" class="btn btn-outline-secondary">Отмена</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

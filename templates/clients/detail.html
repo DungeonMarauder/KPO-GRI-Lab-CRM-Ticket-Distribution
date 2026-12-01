@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}{{ client.name }} — CRM{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">{{ client.name }}</h1>
+        <p class="text-secondary mb-0">{{ client.get_kind_display }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'clients:list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>К списку
+        </a>
+        <a href="{% url 'clients:update' client.pk %}" class="btn btn-primary">
+            <i class="bi bi-pencil me-1"></i>Изменить
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Контакты</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-secondary fw-normal">Телефон</dt>
+                    <dd class="col-sm-8">{{ client.phone|default:"—" }}</dd>
+
+                    <dt class="col-sm-4 text-secondary fw-normal">Email</dt>
+                    <dd class="col-sm-8">{{ client.email|default:"—" }}</dd>
+
+                    <dt class="col-sm-4 text-secondary fw-normal">Адрес</dt>
+                    <dd class="col-sm-8">{{ client.address|default:"—" }}</dd>
+
+                    <dt class="col-sm-4 text-secondary fw-normal">Комментарий</dt>
+                    <dd class="col-sm-8">{{ client.notes|default:"—"|linebreaksbr }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Служебная информация</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5 text-secondary fw-normal">Статус</dt>
+                    <dd class="col-sm-7">
+                        {% if client.is_active %}
+                            <span class="badge text-bg-success">Активен</span>
+                        {% else %}
+                            <span class="badge text-bg-secondary">Неактивен</span>
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-sm-5 text-secondary fw-normal">Создал</dt>
+                    <dd class="col-sm-7">{{ client.created_by }}</dd>
+
+                    <dt class="col-sm-5 text-secondary fw-normal">Создан</dt>
+                    <dd class="col-sm-7">{{ client.created_at|date:"d.m.Y H:i" }}</dd>
+
+                    <dt class="col-sm-5 text-secondary fw-normal">Изменён</dt>
+                    <dd class="col-sm-7">{{ client.updated_at|date:"d.m.Y H:i" }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-light border mt-4 mb-0">
+    Заявки клиента появятся здесь после реализации модуля заявок.
+</div>
+{% endblock %}

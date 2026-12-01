@@ -24,49 +24,75 @@
                     </div>
                     <i class="bi bi-ticket-detailed fs-2 text-primary"></i>
                 </div>
-                <p class="text-secondary small mb-0 mt-2">Раздел в разработке</p>
+                <p class="text-secondary small mb-0 mt-2">Следующий этап разработки</p>
             </div>
         </div>
     </div>
+
     <div class="col-12 col-md-6 col-xl-3">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
                         <div class="text-secondary small text-uppercase">Сотрудники</div>
-                        <div class="display-6 fw-semibold">—</div>
+                        <div class="display-6 fw-semibold">{{ employees_count }}</div>
                     </div>
                     <i class="bi bi-people fs-2 text-success"></i>
                 </div>
-                <p class="text-secondary small mb-0 mt-2">Раздел в разработке</p>
+                {% if user.is_superuser or user.is_admin_role or user.is_manager_role %}
+                    <a href="{% url 'employees:list' %}" class="small text-decoration-none">
+                        Открыть раздел <i class="bi bi-arrow-right"></i>
+                    </a>
+                {% else %}
+                    <p class="text-secondary small mb-0 mt-2">Раздел недоступен для вашей роли</p>
+                {% endif %}
             </div>
         </div>
     </div>
+
     <div class="col-12 col-md-6 col-xl-3">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
                         <div class="text-secondary small text-uppercase">Клиенты</div>
-                        <div class="display-6 fw-semibold">—</div>
+                        <div class="display-6 fw-semibold">{{ clients_count }}</div>
                     </div>
                     <i class="bi bi-person-vcard fs-2 text-warning"></i>
                 </div>
-                <p class="text-secondary small mb-0 mt-2">Раздел в разработке</p>
+                {% if user.is_superuser or user.is_admin_role or user.is_manager_role %}
+                    <a href="{% url 'clients:list' %}" class="small text-decoration-none">
+                        Открыть раздел <i class="bi bi-arrow-right"></i>
+                    </a>
+                {% else %}
+                    <p class="text-secondary small mb-0 mt-2">Раздел недоступен для вашей роли</p>
+                {% endif %}
             </div>
         </div>
     </div>
+
     <div class="col-12 col-md-6 col-xl-3">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
-                        <div class="text-secondary small text-uppercase">Нагрузка</div>
-                        <div class="display-6 fw-semibold">—</div>
+                        {% if user.is_superuser or user.is_admin_role %}
+                            <div class="text-secondary small text-uppercase">Пользователи</div>
+                            <div class="display-6 fw-semibold">{{ users_count }}</div>
+                        {% else %}
+                            <div class="text-secondary small text-uppercase">Нагрузка</div>
+                            <div class="display-6 fw-semibold">—</div>
+                        {% endif %}
                     </div>
-                    <i class="bi bi-bar-chart fs-2 text-info"></i>
+                    <i class="bi bi-person-gear fs-2 text-info"></i>
                 </div>
-                <p class="text-secondary small mb-0 mt-2">Раздел в разработке</p>
+                {% if user.is_superuser or user.is_admin_role %}
+                    <a href="{% url 'accounts:user_list' %}" class="small text-decoration-none">
+                        Открыть раздел <i class="bi bi-arrow-right"></i>
+                    </a>
+                {% else %}
+                    <p class="text-secondary small mb-0 mt-2">Появится вместе с заявками</p>
+                {% endif %}
             </div>
         </div>
     </div>
@@ -74,12 +100,12 @@
 
 <div class="card border-0 shadow-sm mt-4">
     <div class="card-body p-4">
-        <h2 class="h5">Следующие шаги</h2>
-        <p class="text-secondary mb-0">
-            Каркас проекта готов: настроены Django, PostgreSQL, Docker и
-            аутентификация. Разделы сотрудников, клиентов и заявок появятся на
-            следующих этапах.
-        </p>
+        <h2 class="h5">Готово на текущем этапе</h2>
+        <ul class="text-secondary mb-0">
+            <li>аутентификация и роли (администратор, менеджер, оператор);</li>
+            <li>управление пользователями и сотрудниками;</li>
+            <li>справочник клиентов с поиском.</li>
+        </ul>
     </div>
 </div>
 {% endblock %}

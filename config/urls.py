@@ -8,5 +8,7 @@ from config.views import HomeView
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("apps.accounts.urls")),
+    path("employees/", include("apps.employees.urls")),
+    path("clients/", include("apps.clients.urls")),
     path("", HomeView.as_view(), name="home"),
 ]
