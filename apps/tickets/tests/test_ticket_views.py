@@ -1,21 +1,8 @@
-import pytest
 from django.urls import reverse
 
-from apps.accounts.models import User
 from apps.distribution.models import TicketAssignment
 from apps.distribution.services import assign_ticket, reassign_ticket
-from apps.employees.models import Employee
 from apps.tickets.models import Ticket
-
-
-@pytest.fixture
-def second_employee(db):
-    user = User.objects.create_user(
-        username="operator-2",
-        email="operator-2@example.com",
-        password="strong-password-123",
-    )
-    return Employee.objects.create(user=user, position="Оператор")
 
 
 def make_ticket(*, client, author, assignee=None, status=Ticket.Status.NEW, subject="Заявка"):

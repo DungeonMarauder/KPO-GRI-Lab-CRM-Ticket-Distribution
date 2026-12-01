@@ -46,6 +46,16 @@ def employee(operator_user):
 
 
 @pytest.fixture
+def second_employee(db):
+    user = User.objects.create_user(
+        username="operator-2",
+        email="operator-2@example.com",
+        password=PASSWORD,
+    )
+    return Employee.objects.create(user=user, position="Оператор второй линии")
+
+
+@pytest.fixture
 def client_record(admin_user):
     return Client.objects.create(
         name="ООО «Ромашка»",

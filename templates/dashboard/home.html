@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Панель — CRM{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Панель управления</h1>
+        <p class="text-secondary mb-0">
+            Здравствуйте, {{ user.get_full_name|default:user.username }}.
+            {% if has_full_access %}
+                Сводка по всем заявкам организации.
+            {% else %}
+                Ваши текущие задачи.
+            {% endif %}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'tickets:list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-ticket-detailed me-1"></i>Заявки
+        </a>
+        {% if has_full_access %}
+            <a href="{% url 'statistics' %}" class="btn btn-primary">
+                <i class="bi bi-bar-chart me-1"></i>Статистика
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-secondary small text-uppercase">
+                            {% if has_full_access %}Всего заявок{% else %}Мои заявки{% endif %}
+                        </div>
+                        <div class="display-6 fw-semibold">{{ metrics.total }}</div>
+                    </div>
+                    <i class="bi bi-ticket-detailed fs-2 text-primary"></i>
+                </div>
+                <p class="text-secondary small mb-0 mt-2">За всё время</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-secondary small text-uppercase">В работе</div>
+                        <div class="display-6 fw-semibold">{{ metrics.open }}</div>
+                    </div>
+                    <i class="bi bi-hourglass-split fs-2 text-info"></i>
+                </div>
+                <p class="text-secondary small mb-0 mt-2">Назначены или в процессе</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-secondary small text-uppercase">Без исполнителя</div>
+                        <div class="display-6 fw-semibold">{{ metrics.new }}</div>
+                    </div>
+                    <i class="bi bi-exclamation-circle fs-2 text-warning"></i>
+                </div>
+                {% if has_full_access %}
+                    <a href="{% url 'distribution:queue' %}" class="small text-decoration-none">
+                        Очередь распределения <i class="bi bi-arrow-right"></i>
+                    </a>
+                {% else %}
+                    <p class="text-secondary small mb-0 mt-2">Ожидают назначения</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-secondary small text-uppercase">Завершено</div>
+                        <div class="display-6 fw-semibold">{{ metrics.resolved|add:metrics.closed }}</div>
+                    </div>
+                    <i class="bi bi-check2-circle fs-2 text-success"></i>
+                </div>
+                <p class="text-secondary small mb-0 mt-2">
+                    Решено {{ metrics.resolved }}, закрыто {{ metrics.closed }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Последние заявки</span>
+                <a href="{% url 'tickets:list' %}" class="small text-decoration-none">Все заявки</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Заявка</th>
+                            <th>Клиент</th>
+                            <th>Статус</th>
+                            <th>Исполнитель</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ticket in recent_tickets %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'tickets:detail' ticket.pk %}" class="text-decoration-none fw-semibold">
+                                        {{ ticket.subject }}
+                                    </a>
+                                    <div class="text-secondary small">{{ ticket.number }}</div>
+                                </td>
+                                <td>{{ ticket.client.name }}</td>
+                                <td>
+                                    <span class="badge text-bg-{{ ticket.status_badge }}">{{ ticket.get_status_display }}</span>
+                                </td>
+                                <td>
+                                    {% if ticket.assignee %}
+                                        {{ ticket.assignee.user.get_full_name|default:ticket.assignee.user.username }}
+                                    {% else %}
+                                        <span class="text-secondary">Не назначена</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-secondary py-4">Заявок пока нет.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Распределение по статусам</div>
+            <div class="card-body">
+                {% for row in status_rows %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>{{ row.label }}</span>
+                            <span class="text-secondary">{{ row.count }} · {{ row.percent }}%</span>
+                        </div>
+                        <div class="progress" style="height: 6px;" role="progressbar"
+                             aria-valuenow="{{ row.percent }}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar bg-{{ row.badge }}" style="width: {{ row.percent }}%"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if has_full_access %}
+    <div class="card border-0 shadow-sm mt-3">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Нагрузка сотрудников</span>
+            <a href="{% url 'distribution:queue' %}" class="small text-decoration-none">К распределению</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Сотрудник</th>
+                        <th>Должность</th>
+                        <th>Открытых заявок</th>
+                        <th>Лимит</th>
+                        <th>Последнее назначение</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for employee in workload %}
+                        <tr>
+                            <td>{{ employee.user.get_full_name|default:employee.user.username }}</td>
+                            <td>{{ employee.position }}</td>
+                            <td><span class="badge text-bg-primary">{{ employee.open_tickets }}</span></td>
+                            <td>{{ employee.max_open_tickets|default:"—" }}</td>
+                            <td class="small text-secondary">{{ employee.last_assigned_at|date:"d.m.Y H:i"|default:"Никогда" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-secondary py-4">
+                                Нет доступных сотрудников.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

@@ -3,7 +3,7 @@
 from django.contrib import admin
 from django.urls import include, path
 
-from config.views import HomeView
+from apps.dashboard.views import HomeView, StatisticsView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -12,5 +12,6 @@ urlpatterns = [
     path("clients/", include("apps.clients.urls")),
     path("tickets/", include("apps.tickets.urls")),
     path("distribution/", include("apps.distribution.urls")),
+    path("reports/", StatisticsView.as_view(), name="statistics"),
     path("", HomeView.as_view(), name="home"),
 ]

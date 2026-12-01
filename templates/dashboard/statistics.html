@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Статистика — CRM{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Статистика</h1>
+        <p class="text-secondary mb-0">Показатели работы с заявками.</p>
+    </div>
+    <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>На панель
+    </a>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-secondary small text-uppercase">Всего заявок</div>
+                <div class="display-6 fw-semibold">{{ metrics.total }}</div>
+                <div class="text-secondary small mt-2">За всё время</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-secondary small text-uppercase">В работе</div>
+                <div class="display-6 fw-semibold">{{ metrics.open }}</div>
+                <div class="text-secondary small mt-2">Назначены или в процессе</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-secondary small text-uppercase">Без исполнителя</div>
+                <div class="display-6 fw-semibold">{{ metrics.new }}</div>
+                <div class="text-secondary small mt-2">Требуют распределения</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-secondary small text-uppercase">Среднее решение</div>
+                <div class="display-6 fw-semibold">{{ average_resolution }}</div>
+                <div class="text-secondary small mt-2">От создания до закрытия</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Статусы заявок</div>
+            <div class="card-body">
+                <div style="height: 260px;">
+                    <canvas id="status-chart" aria-label="Статусы заявок" role="img"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Приоритеты</div>
+            <div class="card-body">
+                <div style="height: 260px;">
+                    <canvas id="priority-chart" aria-label="Приоритеты заявок" role="img"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mt-3">
+    <div class="card-header bg-white fw-semibold">Новые заявки за 7 дней</div>
+    <div class="card-body">
+        <div style="height: 260px;">
+            <canvas id="daily-chart" aria-label="Новые заявки за 7 дней" role="img"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-12 col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Назначения</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-7 text-secondary fw-normal">Всего записей истории</dt>
+                    <dd class="col-5 text-end fw-semibold">{{ assignments.total }}</dd>
+
+                    <dt class="col-7 text-secondary fw-normal">Автоматически</dt>
+                    <dd class="col-5 text-end">{{ assignments.auto }}</dd>
+
+                    <dt class="col-7 text-secondary fw-normal">Вручную</dt>
+                    <dd class="col-5 text-end">{{ assignments.manual }}</dd>
+
+                    <dt class="col-7 text-secondary fw-normal">Активных назначений</dt>
+                    <dd class="col-5 text-end">{{ assignments.active }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Нагрузка сотрудников</div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Сотрудник</th>
+                            <th>Статус</th>
+                            <th>Открытых</th>
+                            <th>Лимит</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for employee in workload %}
+                            <tr>
+                                <td>
+                                    {{ employee.user.get_full_name|default:employee.user.username }}
+                                    <div class="text-secondary small">{{ employee.position }}</div>
+                                </td>
+                                <td>
+                                    {% if employee.status == "ACTIVE" %}
+                                        <span class="badge text-bg-success">{{ employee.get_status_display }}</span>
+                                    {% elif employee.status == "INACTIVE" %}
+                                        <span class="badge text-bg-secondary">{{ employee.get_status_display }}</span>
+                                    {% else %}
+                                        <span class="badge text-bg-warning">{{ employee.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td><span class="badge text-bg-primary">{{ employee.open_tickets }}</span></td>
+                                <td>{{ employee.max_open_tickets|default:"—" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-secondary py-4">Нет сотрудников.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ status_chart|json_script:"status-chart-data" }}
+{{ priority_chart|json_script:"priority-chart-data" }}
+{{ daily_chart|json_script:"daily-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    (function () {
+        const status = JSON.parse(document.getElementById("status-chart-data").textContent);
+        const priority = JSON.parse(document.getElementById("priority-chart-data").textContent);
+        const daily = JSON.parse(document.getElementById("daily-chart-data").textContent);
+
+        const palette = ["#6c757d", "#0d6efd", "#0dcaf0", "#198754", "#212529", "#dc3545"];
+
+        new Chart(document.getElementById("status-chart"), {
+            type: "doughnut",
+            data: {
+                labels: status.labels,
+                datasets: [{
+                    data: status.counts,
+                    backgroundColor: status.colors,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: "bottom" } }
+            }
+        });
+
+        new Chart(document.getElementById("priority-chart"), {
+            type: "bar",
+            data: {
+                labels: priority.labels,
+                datasets: [{
+                    label: "Заявки",
+                    data: priority.counts,
+                    backgroundColor: palette.slice(0, priority.labels.length),
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+
+        new Chart(document.getElementById("daily-chart"), {
+            type: "line",
+            data: {
+                labels: daily.labels,
+                datasets: [{
+                    label: "Новые заявки",
+                    data: daily.counts,
+                    borderColor: "#0d6efd",
+                    backgroundColor: "rgba(13, 110, 253, 0.12)",
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    })();
+</script>
+{% endblock %}
