@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Панель — CRM{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Панель управления</h1>
+        <p class="text-secondary mb-0">
+            Здравствуйте, {{ user.get_full_name|default:user.username }}.
+            Ваша роль: {{ user.get_role_display }}.
+        </p>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-secondary small text-uppercase">Заявки</div>
+                        <div class="display-6 fw-semibold">—</div>
+                    </div>
+                    <i class="bi bi-ticket-detailed fs-2 text-primary"></i>
+                </div>
+                <p class="text-secondary small mb-0 mt-2">Раздел в разработке</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-secondary small text-uppercase">Сотрудники</div>
+                        <div class="display-6 fw-semibold">—</div>
+                    </div>
+                    <i class="bi bi-people fs-2 text-success"></i>
+                </div>
+                <p class="text-secondary small mb-0 mt-2">Раздел в разработке</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-secondary small text-uppercase">Клиенты</div>
+                        <div class="display-6 fw-semibold">—</div>
+                    </div>
+                    <i class="bi bi-person-vcard fs-2 text-warning"></i>
+                </div>
+                <p class="text-secondary small mb-0 mt-2">Раздел в разработке</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-secondary small text-uppercase">Нагрузка</div>
+                        <div class="display-6 fw-semibold">—</div>
+                    </div>
+                    <i class="bi bi-bar-chart fs-2 text-info"></i>
+                </div>
+                <p class="text-secondary small mb-0 mt-2">Раздел в разработке</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-body p-4">
+        <h2 class="h5">Следующие шаги</h2>
+        <p class="text-secondary mb-0">
+            Каркас проекта готов: настроены Django, PostgreSQL, Docker и
+            аутентификация. Разделы сотрудников, клиентов и заявок появятся на
+            следующих этапах.
+        </p>
+    </div>
+</div>
+{% endblock %}

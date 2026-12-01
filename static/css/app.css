@@ -1,0 +1,20 @@
+:root {
+    --crm-sidebar-width: 260px;
+}
+
+body {
+    min-height: 100vh;
+}
+
+.card {
+    border-radius: 0.75rem;
+}
+
+.navbar-brand {
+    letter-spacing: 0.02em;
+}
+
+/* Keep long table cells readable on narrow screens. */
+.table-responsive {
+    -webkit-overflow-scrolling: touch;
+}

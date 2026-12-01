@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Доступ запрещён — CRM{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <div class="display-1 fw-bold text-secondary">403</div>
+    <h1 class="h3 mt-2">Доступ запрещён</h1>
+    <p class="text-secondary">У вашей роли нет прав на эту операцию.</p>
+    <a href="{% url 'home' %}" class="btn btn-primary mt-2">На главную</a>
+</div>
+{% endblock %}

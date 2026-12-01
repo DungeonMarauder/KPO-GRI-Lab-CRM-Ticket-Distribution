@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Ошибка сервера — CRM{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <div class="display-1 fw-bold text-secondary">500</div>
+    <h1 class="h3 mt-2">Внутренняя ошибка сервера</h1>
+    <p class="text-secondary">Мы уже разбираемся. Попробуйте повторить позже.</p>
+    <a href="{% url 'home' %}" class="btn btn-primary mt-2">На главную</a>
+</div>
+{% endblock %}
