@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}История назначений — CRM{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">История назначений</h1>
+        <p class="text-secondary mb-0">Все назначения и переназначения заявок.</p>
+    </div>
+    <a href="{% url 'distribution:queue' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>К распределению
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-md-4">
+                <label for="history-employee" class="form-label small text-secondary">Сотрудник</label>
+                <select id="history-employee" name="employee" class="form-select">
+                    <option value="">Все сотрудники</option>
+                    {% for employee in employees %}
+                        <option value="{{ employee.pk }}"{% if selected_employee == employee.pk %} selected{% endif %}>
+                            {{ employee.user.get_full_name|default:employee.user.username }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-3">
+                <label for="history-method" class="form-label small text-secondary">Способ</label>
+                <select id="history-method" name="method" class="form-select">
+                    <option value="">Все способы</option>
+                    {% for value, label in methods %}
+                        <option value="{{ value }}"{% if selected_method == value %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-secondary">
+                    <i class="bi bi-funnel me-1"></i>Фильтр
+                </button>
+            </div>
+            {% if selected_employee or selected_method %}
+                <div class="col-auto">
+                    <a href="{% url 'distribution:history' %}" class="btn btn-link">Сброс</a>
+                </div>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Заявка</th>
+                    <th>Сотрудник</th>
+                    <th>Способ</th>
+                    <th>Назначил</th>
+                    <th>Назначено</th>
+                    <th>Снято</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for assignment in assignments %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'tickets:detail' assignment.ticket.pk %}" class="text-decoration-none">
+                                {{ assignment.ticket.number }}
+                            </a>
+                            <div class="text-secondary small">{{ assignment.ticket.subject }}</div>
+                        </td>
+                        <td>{{ assignment.employee.user }}</td>
+                        <td>{{ assignment.get_method_display }}</td>
+                        <td>{{ assignment.assigned_by|default:"Система" }}</td>
+                        <td class="small">{{ assignment.assigned_at|date:"d.m.Y H:i" }}</td>
+                        <td class="small">
+                            {% if assignment.is_active %}
+                                <span class="badge text-bg-success">Активно</span>
+                            {% else %}
+                                {{ assignment.released_at|date:"d.m.Y H:i" }}
+                                <div class="text-secondary">{{ assignment.get_release_reason_display }}</div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-secondary py-5">Назначений не найдено.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+        <div class="card-footer bg-white py-3">
+            {% include "partials/pagination.html" %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

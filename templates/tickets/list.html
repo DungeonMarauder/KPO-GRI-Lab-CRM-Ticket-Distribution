@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Заявки — CRM{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Заявки</h1>
+        <p class="text-secondary mb-0">
+            {% if user.is_superuser or user.is_admin_role or user.is_manager_role %}
+                Все клиентские заявки организации.
+            {% else %}
+                Заявки, назначенные вам.
+            {% endif %}
+        </p>
+    </div>
+    <a href="{% url 'tickets:create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Новая заявка
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-md-4">
+                <label for="ticket-search" class="form-label small text-secondary">Поиск</label>
+                <input id="ticket-search" type="search" name="q" value="{{ search }}"
+                       class="form-control" placeholder="Номер, тема или клиент">
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="ticket-status" class="form-label small text-secondary">Статус</label>
+                <select id="ticket-status" name="status" class="form-select">
+                    <option value="">Все статусы</option>
+                    {% for value, label in statuses %}
+                        <option value="{{ value }}"{% if selected_status == value %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="ticket-priority" class="form-label small text-secondary">Приоритет</label>
+                <select id="ticket-priority" name="priority" class="form-select">
+                    <option value="">Все приоритеты</option>
+                    {% for value, label in priorities %}
+                        <option value="{{ value }}"{% if selected_priority == value %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-funnel me-1"></i>Фильтр
+                </button>
+                {% if search or selected_status or selected_priority %}
+                    <a href="{% url 'tickets:list' %}" class="btn btn-link px-1">Сброс</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Заявка</th>
+                    <th>Клиент</th>
+                    <th>Приоритет</th>
+                    <th>Статус</th>
+                    <th>Исполнитель</th>
+                    <th>Создана</th>
+                    <th class="text-end">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in tickets %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'tickets:detail' ticket.pk %}" class="fw-semibold text-decoration-none">
+                                {{ ticket.subject }}
+                            </a>
+                            <div class="text-secondary small">{{ ticket.number }}</div>
+                        </td>
+                        <td>{{ ticket.client.name }}</td>
+                        <td>
+                            <span class="badge text-bg-{{ ticket.priority_badge }}">{{ ticket.get_priority_display }}</span>
+                        </td>
+                        <td>
+                            <span class="badge text-bg-{{ ticket.status_badge }}">{{ ticket.get_status_display }}</span>
+                        </td>
+                        <td>
+                            {% if ticket.assignee %}
+                                {{ ticket.assignee.user.get_full_name|default:ticket.assignee.user.username }}
+                            {% else %}
+                                <span class="text-secondary">Не назначена</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-secondary small">{{ ticket.created_at|date:"d.m.Y H:i" }}</td>
+                        <td class="text-end">
+                            <a href="{% url 'tickets:detail' ticket.pk %}" class="btn btn-sm btn-outline-secondary">
+                                Открыть
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-secondary py-5">Заявки не найдены.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+        <div class="card-footer bg-white py-3">
+            {% include "partials/pagination.html" %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

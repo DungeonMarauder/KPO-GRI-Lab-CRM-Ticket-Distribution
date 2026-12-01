@@ -34,6 +34,15 @@ def test_home_requires_authentication(client):
     assert reverse("accounts:login") in response.url
 
 
+def test_home_renders_for_authenticated_user(client, operator_user):
+    client.force_login(operator_user)
+
+    response = client.get(reverse("home"))
+
+    assert response.status_code == 200
+    assert "Панель управления" in response.content.decode()
+
+
 def test_login_page_renders(client):
     response = client.get(reverse("accounts:login"))
 

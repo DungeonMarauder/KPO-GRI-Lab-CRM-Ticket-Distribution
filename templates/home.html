@@ -20,11 +20,13 @@
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
                         <div class="text-secondary small text-uppercase">Заявки</div>
-                        <div class="display-6 fw-semibold">—</div>
+                        <div class="display-6 fw-semibold">{{ tickets_count }}</div>
                     </div>
                     <i class="bi bi-ticket-detailed fs-2 text-primary"></i>
                 </div>
-                <p class="text-secondary small mb-0 mt-2">Следующий этап разработки</p>
+                <a href="{% url 'tickets:list' %}" class="small text-decoration-none">
+                    Открыть раздел <i class="bi bi-arrow-right"></i>
+                </a>
             </div>
         </div>
     </div>
@@ -80,8 +82,8 @@
                             <div class="text-secondary small text-uppercase">Пользователи</div>
                             <div class="display-6 fw-semibold">{{ users_count }}</div>
                         {% else %}
-                            <div class="text-secondary small text-uppercase">Нагрузка</div>
-                            <div class="display-6 fw-semibold">—</div>
+                            <div class="text-secondary small text-uppercase">Мои в работе</div>
+                            <div class="display-6 fw-semibold">{{ open_tickets_count }}</div>
                         {% endif %}
                     </div>
                     <i class="bi bi-person-gear fs-2 text-info"></i>
@@ -91,7 +93,9 @@
                         Открыть раздел <i class="bi bi-arrow-right"></i>
                     </a>
                 {% else %}
-                    <p class="text-secondary small mb-0 mt-2">Появится вместе с заявками</p>
+                    <a href="{% url 'tickets:list' %}" class="small text-decoration-none">
+                        Мои заявки <i class="bi bi-arrow-right"></i>
+                    </a>
                 {% endif %}
             </div>
         </div>
@@ -104,7 +108,8 @@
         <ul class="text-secondary mb-0">
             <li>аутентификация и роли (администратор, менеджер, оператор);</li>
             <li>управление пользователями и сотрудниками;</li>
-            <li>справочник клиентов с поиском.</li>
+            <li>справочник клиентов с поиском;</li>
+            <li>заявки, автоматическое распределение и история назначений.</li>
         </ul>
     </div>
 </div>

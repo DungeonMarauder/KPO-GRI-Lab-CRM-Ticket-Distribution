@@ -36,7 +36,19 @@
                             <i class="bi bi-speedometer2 me-1"></i>Панель
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link{% if request.resolver_match.app_name == 'tickets' %} active{% endif %}"
+                           href="{% url 'tickets:list' %}">
+                            <i class="bi bi-ticket-detailed me-1"></i>Заявки
+                        </a>
+                    </li>
                     {% if user.is_superuser or user.is_admin_role or user.is_manager_role %}
+                        <li class="nav-item">
+                            <a class="nav-link{% if request.resolver_match.app_name == 'distribution' %} active{% endif %}"
+                               href="{% url 'distribution:queue' %}">
+                                <i class="bi bi-diagram-2 me-1"></i>Распределение
+                            </a>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link{% if request.resolver_match.app_name == 'employees' %} active{% endif %}"
                                href="{% url 'employees:list' %}">
