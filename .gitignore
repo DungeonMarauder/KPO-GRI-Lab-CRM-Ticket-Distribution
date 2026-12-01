@@ -1,0 +1,92 @@
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Виртуальные окружения
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# Инструменты тестирования и типизации
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+.hypothesis/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# ============================================================
+# Django
+# ============================================================
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+/staticfiles/
+/media/
+.env
+.env.*
+!.env.example
+
+# ============================================================
+# Docker
+# ============================================================
+docker-compose.override.yml
+docker-compose.*.local.yml
+*.pid
+*.seed
+
+# Данные контейнеров и volume-ы
+pgdata/
+postgres-data/
+mysql-data/
+
+# ============================================================
+# Редакторы и ОС
+# ============================================================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ============================================================
+# Прочее
+# ============================================================
+*.sqlite3
+*.bak
+*.tmp
+tmp/
+.cache/
