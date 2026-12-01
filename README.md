@@ -310,6 +310,107 @@ Django — для `/admin/` нужен `createsuperuser`.
 Данные не создаются автоматически при `docker compose up` — они хранятся в
 volume `pgdata`. Команда `docker compose down -v` удалит их вместе с базой.
 
+### Создание тестовых пользователей с нуля
+
+Если база пустая или нужно повторить набор, пользователей можно создать через
+интерфейс или одной командой.
+
+**Через интерфейс.** Войдите администратором, откройте
+`/accounts/users/create/`, создайте пользователя и выберите роль. Затем откройте
+`/employees/create/` и добавьте профиль сотрудника для каждой учётной записи,
+которая должна получать заявки.
+
+**Одной командой.** При запущенном контейнере `web` выполните из корня проекта:
+
+```bash
+docker compose exec -T web python manage.py shell <<'PY'
+from apps.accounts.models import User
+from apps.employees.models import Employee
+
+# Замените на свой пароль, если не используете демонстрационный.
+PASSWORD = "TestPass123!"
+
+specs = [
+    ("test_admin", User.Role.ADMIN, "Тестовый", "Администратор", "test.admin@example.com"),
+    ("test_manager1", User.Role.MANAGER, "Тестовый", "Менеджер 1", "test.manager1@example.com"),
+    ("test_manager2", User.Role.MANAGER, "Тестовый", "Менеджер 2", "test.manager2@example.com"),
+]
+specs += [
+    (
+        f"test_operator{i}",
+        User.Role.OPERATOR,
+        "Тестовый",
+        f"Оператор {i}",
+        f"test.operator{i}@example.com",
+    )
+    for i in range(1, 8)
+]
+
+created_users = 0
+created_employees = 0
+
+for username, role, first_name, last_name, email in specs:
+    user, user_created = User.objects.get_or_create(
+        username=username,
+        defaults={
+            "email": email,
+            "role": role,
+            "first_name": first_name,
+            "last_name": last_name,
+            "phone": "+7 900 000-00-00",
+        },
+    )
+    if user_created:
+        user.set_password(PASSWORD)
+        user.save(update_fields=["password"])
+        created_users += 1
+    else:
+        print(f"уже существует, пароль не изменён: {username}")
+
+    if role == User.Role.ADMIN:
+        continue
+
+    _, employee_created = Employee.objects.get_or_create(
+        user=user,
+        defaults={
+            "position": "Менеджер" if role == User.Role.MANAGER else "Оператор",
+            "status": Employee.Status.ACTIVE,
+            "can_receive_tickets": True,
+        },
+    )
+    created_employees += int(employee_created)
+
+print(f"Создано пользователей: {created_users}")
+print(f"Создано профилей сотрудников: {created_employees}")
+PY
+```
+
+Скрипт:
+
+- создаёт 10 пользователей: 1 администратора, 2 менеджеров и 7 операторов;
+- пропускает уже существующие логины и не меняет им пароли;
+- создаёт профили сотрудников менеджерам и операторам, если профиля ещё нет,
+  чтобы они участвовали в распределении;
+- не создаёт профиль администратору.
+
+Если контейнер `web` ещё не запущен, замените в команде
+`docker compose exec -T web` на `docker compose run --rm -T web` — entrypoint
+сначала применит миграции.
+
+Проверить результат:
+
+```bash
+docker compose exec -T web python manage.py shell -c "
+from apps.accounts.models import User
+from apps.employees.models import Employee
+print('Пользователей:', User.objects.filter(username__startswith='test_').count())
+print('Сотрудников:', Employee.objects.filter(user__username__startswith='test_').count())
+"
+```
+
+> Скрипт предназначен только для локальной базы. Не используйте его с реальными
+> паролями и не запускайте на production.
+
 ## Ограничения и правила
 
 - Заявки не удаляются: используйте закрытие или отмену.
